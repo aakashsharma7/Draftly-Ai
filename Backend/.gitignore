@@ -1,0 +1,91 @@
+# ─── Infrastructure ──────────────────────────────────────────────────────────
+infra/postgres/data/
+infra/qdrant/storage/
+
+# ─── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg
+*.egg-info/
+.eggs/
+dist/
+build/
+wheels/
+*.whl
+MANIFEST
+
+# ─── Virtual Environments ─────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+.Python
+
+# ─── Environment & Secrets ────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.env.local
+
+# ─── Uploads & Temp Files ─────────────────────────────────────────────────────
+/tmp/
+uploads/
+*.wav
+*.mp3
+*.mp4
+*.pdf
+*.zip
+*.tar.gz
+
+# ─── IDE & Editors ────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ─── Testing & Coverage ───────────────────────────────────────────────────────
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+*.py,cover
+junit.xml
+
+# ─── Typing ───────────────────────────────────────────────────────────────────
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+.pyre/
+
+# ─── MLflow ───────────────────────────────────────────────────────────────────
+mlruns/
+mlflow.db
+mlartifacts/
+
+# ─── Docker ───────────────────────────────────────────────────────────────────
+*.log
+docker-compose.override.yml
+
+# ─── Alembic ──────────────────────────────────────────────────────────────────
+alembic/versions/*.pyc
+
+# ─── Jupyter ──────────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ─── Celery ───────────────────────────────────────────────────────────────────
+celerybeat-schedule
+celerybeat.pid
+
+# ─── Misc ─────────────────────────────────────────────────────────────────────
+*.bak
+*.orig
+*.rej
