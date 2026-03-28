@@ -3,9 +3,10 @@
 import time
 import uuid
 from contextlib import asynccontextmanager
+from typing import Awaitable, Callable
 
 import structlog
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from prometheus_fastapi_instrumentator import Instrumentator
@@ -76,9 +77,10 @@ def create_app() -> FastAPI:
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
     # ── CORS ───────────────────────────────────────────────────────────────
+    cors_origins = [settings.frontend_url]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"] if not settings.is_production else [],
+        allow_origins=cors_origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -86,7 +88,7 @@ def create_app() -> FastAPI:
 
     # ── Request ID + timing middleware ─────────────────────────────────────
     @app.middleware("http")
-    async def request_middleware(request: Request, call_next):
+    async def request_middleware(request: Request, call_next: Callable[[Request], Awaitable[Response]]):
         request_id = str(uuid.uuid4())
         start = time.monotonic()
         request.state.request_id = request_id
@@ -110,6 +112,11 @@ def create_app() -> FastAPI:
         elapsed_ms = round((time.monotonic() - start) * 1000, 2)
         response.headers["X-Request-ID"] = request_id
         response.headers["X-Response-Time"] = f"{elapsed_ms}ms"
+        response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["X-XSS-Protection"] = "1; mode=block"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
 
         logger.info(
             "request_end",
