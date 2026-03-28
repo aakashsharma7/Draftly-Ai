@@ -65,25 +65,23 @@ async def _get_user_from_api_key(api_key: str, db: AsyncSession) -> User | None:
 async def get_current_user(
     request: Request,
     db: DBSession,
-    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
-    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
 ) -> User:
-    """Accepts JWT Bearer token OR X-API-Key header."""
-    # Try API key first
-    if x_api_key:
-        user = await _get_user_from_api_key(x_api_key, db)
-        if user:
-            return user
-
-    # Try JWT
-    if credentials:
-        return await _get_user_from_token(credentials.credentials, db)
-
-    raise HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Authentication required",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
+    """Bypassed auth: Returns a generic dummy user for the frontend."""
+    # Find or create a demo user seamlessly
+    result = await db.execute(select(User).where(User.email == "demo@draftly.ai"))
+    user = result.scalar_one_or_none()
+    
+    if not user:
+        user = User(
+            email="demo@draftly.ai",
+            hashed_password="not_used",
+            is_active=True,
+            is_superuser=True
+        )
+        db.add(user)
+        await db.flush()
+        
+    return user
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
