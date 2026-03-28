@@ -50,14 +50,17 @@ class Settings(BaseSettings):
     groq_model: str = "llama3-70b-8192"
 
     # ── GitHub ──────────────────────────────────────────────────────────────
-    github_token: str = Field(..., alias="GITHUB_TOKEN")
-    github_webhook_secret: str = Field(..., alias="GITHUB_WEBHOOK_SECRET")
+    github_token: str = Field(default="", alias="GITHUB_TOKEN")
+    github_webhook_secret: str = Field(default="", alias="GITHUB_WEBHOOK_SECRET")
 
     # ── MLflow ──────────────────────────────────────────────────────────────
     mlflow_tracking_uri: str = "http://localhost:5000"
 
     # ── Rate Limiting ────────────────────────────────────────────────────────
     rate_limit_per_minute: int = 60
+
+    # ── Frontend ─────────────────────────────────────────────────────────────
+    frontend_url: str = "http://localhost:3000"
 
     # ── Multimodal ───────────────────────────────────────────────────────────
     whisper_model: str = "base"
